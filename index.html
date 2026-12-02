@@ -562,11 +562,20 @@ async function submitLogin(ev){
   return false;
 }
 
+// Google Sheets convierte ids como "12345678" o "81907e03" en NÚMEROS; si llegan como número,
+// las comparaciones estrictas (===) con el id del botón (texto) fallan y no se puede editar/eliminar.
+// Por eso todos los ids se convierten a texto al recibir los datos.
+function applyData(data){
+  db.keys = (data.keys || []).map(k=>({ ...k, id: String(k.id) }));
+  db.log  = (data.log  || []).map(l=>({ ...l, id: String(l.id), keyId: String(l.keyId) }));
+}
+
 async function loadDB(){
   if(!session){ return; }
   try{
     const data = await apiRequest('getAll', {});
-    db = { buildings: DEFAULT_DB.buildings, keys: data.keys || [], log: data.log || [] };
+    db = { buildings: DEFAULT_DB.buildings, keys: [], log: [] };
+    applyData(data);
     lastSyncError = null;
   }catch(e){
     if(!session){ return; } // sesión expirada: ya se mostró el login
@@ -755,7 +764,7 @@ async function saveKey(id){
   const payload = { id, buildingId, type, area, code, copies, lastAudited, notes };
   try{
     const data = await apiRequest(id ? 'updateKey' : 'addKey', payload);
-    db.keys = data.keys; db.log = data.log;
+    applyData(data);
     closeModal();
     render();
   }catch(e){
@@ -773,7 +782,7 @@ function deleteKey(id){
   askConfirm(`¿Eliminar la llave <strong>${k.code}</strong> del registro? Esta acción no se puede deshacer.`, async ()=>{
     try{
       const data = await apiRequest('deleteKey', { id });
-      db.keys = data.keys; db.log = data.log;
+      applyData(data);
       render();
     }catch(e){
       openModal(`<h3>No se pudo eliminar</h3><p class="modal-text">${e.message}</p><div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">Cerrar</button></div>`);
@@ -842,7 +851,7 @@ async function logAction(keyId, actionType){
   const authorized = actionType==='out' && !!(authEl && authEl.checked);
   try{
     const data = await apiRequest('logAction', { keyId, person, action: actionType, copy, authorized });
-    db.keys = data.keys; db.log = data.log;
+    applyData(data);
     closeModal();
     render();
   }catch(e){
