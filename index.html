@@ -318,8 +318,6 @@ body.login-mode{ background: #f3f7fb; } /* fondo de la pantalla de acceso; la ta
 .copybar{ display:flex; gap:2px; align-self: stretch; height: 8px; }
 .copybar .seg{ flex:1; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); }
 .seg.led-green, .seg.led-orange, .seg.led-red{ box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); }
-.slot-copy.c-out{ color: #9a6d00; font-weight:600; }
-.slot-copy.c-late{ color: var(--danger); font-weight:700; }
 
 /* Detalle de llave */
 .modal.wide{ max-width: 520px; max-height: 88vh; overflow-y: auto; }
@@ -370,7 +368,8 @@ body.login-mode{ background: #f3f7fb; } /* fondo de la pantalla de acceso; la ta
 .key-slot.is-master:hover{ border-color: var(--accent); }
 .slot-code{ font-family: var(--font-mono); font-size: 10px; color: var(--text); font-weight: 600; overflow-wrap: anywhere; line-height:1.3; }
 .slot-copies{ display:flex; flex-direction:column; align-items:center; gap:1px; }
-.slot-copy{ font-family: var(--font-mono); font-size: 8.5px; color: var(--text-dim); line-height:1.35; white-space: nowrap; }
+/* mismo estilo que .slot-code: azul Xochi en negrita (el estado de cada copia lo muestra la barra) */
+.slot-copy{ font-family: var(--font-mono); font-size: 10px; color: var(--text); font-weight: 600; line-height:1.4; white-space: nowrap; }
 .slot-area{ font-size: 9.5px; color: var(--text-faint); }
 .add-slot{ border-style: dashed; justify-content: center; color: var(--text-faint); }
 .add-slot:hover{ color: var(--accent-dark); border-color: var(--accent); }
@@ -909,7 +908,7 @@ function renderCabinet(buildingId){
     if(k.type==='master') title = `Maestra · ${title}`;
     const masterClass = k.type==='master' ? 'is-master' : '';
     const list = multi
-      ? `<span class="slot-copies">${st.copies.map(c=>`<span class="slot-copy ${!c.out?'':(c.late?'c-late':'c-out')}">${codes[c.copy-1]}</span>`).join('')}</span>`
+      ? `<span class="slot-copies">${st.copies.map(c=>`<span class="slot-copy">${codes[c.copy-1]}</span>`).join('')}</span>`
       : `<span class="slot-code">${esc(k.code)}</span>`;
     return `<div class="key-slot ${masterClass}" onclick="openKeyDetail('${k.id}')" title="${esc(title)}">
       <span class="copybar">${segs}</span>
